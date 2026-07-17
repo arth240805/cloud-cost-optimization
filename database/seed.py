@@ -62,7 +62,7 @@ def seed_database():
                 "name": "Admin User",
                 "role": "org_admin",
                 "team": "Management",
-                "avatar": "👨‍💼",
+                "avatar": "[admin]",
                 "department": "Management",
             },
             {
@@ -71,7 +71,7 @@ def seed_database():
                 "name": "DevOps Lead",
                 "role": "team_lead",
                 "team": "DevOps",
-                "avatar": "👩‍🔧",
+                "avatar": "[devops]",
                 "department": "DevOps",
             },
             {
@@ -80,7 +80,7 @@ def seed_database():
                 "name": "Cost Optimizer",
                 "role": "optimizer",
                 "team": "Engineering",
-                "avatar": "🧑‍💻",
+                "avatar": "[optimizer]",
                 "department": "Engineering",
             },
             {
@@ -89,7 +89,7 @@ def seed_database():
                 "name": "Read Only User",
                 "role": "viewer",
                 "team": "Finance",
-                "avatar": "👤",
+                "avatar": "[viewer]",
                 "department": "Finance",
             },
         ]
@@ -134,7 +134,7 @@ def seed_database():
         password_hash=super_admin_pw,
         name="Super Admin",
         role="super_admin",
-        avatar="👑",
+        avatar="[superadmin]",
         department="Management",
         company="CloudOpt Inc.",
         joined=date.today() - timedelta(days=365),
@@ -150,8 +150,8 @@ def seed_database():
     ))
 
     session.commit()
-    print(f"[Seed] ✅ Created {len(orgs_data)} organizations, {len(teams_data)} teams per org, and users.")
-    print(f"[Seed] 🔑 Login credentials:")
+    print(f"[Seed] [OK] Created {len(orgs_data)} organizations, {len(teams_data)} teams per org, and users.")
+    print(f"[Seed] Login credentials:")
     print(f"     Super Admin: superadmin@cloudopt.com / superadmin123")
     print(f"     Org Admin:   admin@cloudopt-inc.com / admin123")
     print(f"     DevOps Lead: devops@cloudopt-inc.com / devops123")

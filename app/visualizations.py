@@ -6,10 +6,10 @@ PCOLORS = {"AWS": "#FF9900", "Azure": "#0078D4", "GCP": "#4285F4"}
 # Extended color palette for categorical charts (e.g., services, clusters)
 CCOLORS = px.colors.qualitative.Set3 + px.colors.qualitative.Pastel
 
-# Apply a consistent dark-themed layout to any Plotly figure
+# Apply a consistent light-themed layout to any Plotly figure
 def _layout(fig, title, h):
     fig.update_layout(
-        title=title, height=h, template="plotly_dark",
+        title=title, height=h, template="plotly_white",
         margin=dict(l=20, r=20, t=40, b=20), font=dict(size=12),
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)"
     )
@@ -19,7 +19,7 @@ def _layout(fig, title, h):
 
 # Create a multi-line time series chart showing cost trends over dates, grouped by a column (e.g., provider)
 def create_cost_trend(df, dc="date", vc="cost", gc="provider", title="Daily Cost Trend", height=500):
-    fig = px.line(df, x=dc, y=vc, color=gc, title=title, color_discrete_map=PCOLORS, template="plotly_dark")
+    fig = px.line(df, x=dc, y=vc, color=gc, title=title, color_discrete_map=PCOLORS, template="plotly_white")
     return fig.update_layout(
         height=height, hovermode="x unified", xaxis_title="Date", yaxis_title="Cost ($)",
         margin=dict(l=20, r=20, t=40, b=20),
@@ -35,7 +35,7 @@ def create_animated_cost_trend(df, title="Animated Cost Trend (Day by Day)", hei
         df, x="provider", y="cumulative_cost", color="provider",
         animation_frame="date_str", animation_group="provider",
         range_y=[0, df["cumulative_cost"].max() * 1.1],
-        title=title, color_discrete_map=PCOLORS, template="plotly_dark",
+        title=title, color_discrete_map=PCOLORS, template="plotly_white",
         labels={"cumulative_cost": "Cumulative Cost ($)", "provider": ""}
     )
     fig.update_layout(
@@ -72,7 +72,7 @@ def create_animated_bar_race(df, title="Monthly Cost Bar Race by Provider", heig
         m, x="cost", y="provider", color="provider", orientation="h",
         animation_frame="month", animation_group="provider",
         range_x=[0, m["cost"].max() * 1.15],
-        title=title, color_discrete_map=PCOLORS, template="plotly_dark",
+        title=title, color_discrete_map=PCOLORS, template="plotly_white",
         labels={"cost": "Monthly Cost ($)", "provider": ""}
     )
     fig.update_layout(
@@ -100,7 +100,7 @@ def create_animated_bar_race(df, title="Monthly Cost Bar Race by Provider", heig
 
 # Create a donut/ring pie chart showing cost distribution (e.g., by provider)
 def create_cost_breakdown_pie(df, v="cost", n="provider", title="Cost Distribution", height=400):
-    fig = px.pie(df, values=v, names=n, title=title, color_discrete_map=PCOLORS, template="plotly_dark", hole=0.4)
+    fig = px.pie(df, values=v, names=n, title=title, color_discrete_map=PCOLORS, template="plotly_white", hole=0.4)
     fig.update_traces(
         textposition="inside", textinfo="percent+label",
         hovertemplate="<b>%{label}</b><br>Cost: $%{value:,.2f}<br>%{percent}<extra></extra>",
@@ -117,7 +117,7 @@ def create_bar_chart(df, x_col, y_col, color_col=None, title="", height=400, o="
         df, x=(y_col if o == "h" else x_col),
         y=(x_col if o == "h" else y_col),
         color=color_col, title=title, orientation=o,
-        color_discrete_sequence=CCOLORS, template="plotly_dark"
+        color_discrete_sequence=CCOLORS, template="plotly_white"
     )
     fig.update_traces(marker=dict(line=dict(color='rgba(255,255,255,0.2)', width=1)))
     return fig.update_layout(
@@ -141,7 +141,7 @@ def create_forecast_chart(hist, forecast, title="Cost Forecast", height=500):
         hovertemplate="<b>%{x}</b><br>Predicted: $%{y:,.2f}<extra></extra>"
     ))
     return fig.update_layout(
-        title=title, height=height, template="plotly_dark",
+        title=title, height=height, template="plotly_white",
         hovermode="x unified", margin=dict(l=20, r=20, t=40, b=20),
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)"
     )
@@ -171,7 +171,7 @@ def create_anomaly_chart(anomaly_df, title="Anomaly Detection", height=500):
         line=dict(color="#FF9800", width=2, dash="dash")
     ))
     return fig.update_layout(
-        title=title, height=height, template="plotly_dark",
+        title=title, height=height, template="plotly_white",
         hovermode="x unified", margin=dict(l=20, r=20, t=40, b=20),
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)"
     )
@@ -183,7 +183,7 @@ def create_multi_cloud_comparison(df, title="Multi-Cloud Comparison", height=400
     m = m.groupby(["month", "provider"])["cost"].sum().reset_index()
     fig = px.bar(
         m, x="month", y="cost", color="provider", title=title,
-        barmode="group", color_discrete_map=PCOLORS, template="plotly_dark"
+        barmode="group", color_discrete_map=PCOLORS, template="plotly_white"
     )
     return fig.update_layout(
         height=height, margin=dict(l=20, r=20, t=40, b=20),
@@ -195,7 +195,7 @@ def create_environment_cost_chart(df, title="Cost by Environment", height=400):
     e = df.groupby(["environment", "provider"])["cost"].sum().reset_index()
     fig = px.bar(
         e, x="environment", y="cost", color="provider", title=title,
-        barmode="stack", color_discrete_map=PCOLORS, template="plotly_dark",
+        barmode="stack", color_discrete_map=PCOLORS, template="plotly_white",
         category_orders={"environment": ["Production", "Staging", "Development", "QA"]}
     )
     return fig.update_layout(
@@ -206,10 +206,12 @@ def create_environment_cost_chart(df, title="Cost by Environment", height=400):
 # Create a scatter plot of CPU vs Memory utilization with bubble size = monthly cost
 # Includes threshold lines to identify over-provisioned vs optimized resources
 def create_utilization_scatter(resource_df, title="Resource Utilization", height=500):
+    # Determine the appropriate size column: prefer 'cost' for daily data, 'monthly_cost' for inventory data
+    size_col = "cost" if "cost" in resource_df.columns else "monthly_cost" if "monthly_cost" in resource_df.columns else None
     fig = px.scatter(
         resource_df, x="cpu_utilization_pct", y="memory_utilization_pct",
-        size="monthly_cost", color="provider", hover_name="resource_id",
-        color_discrete_map=PCOLORS, template="plotly_dark",
+        size=size_col, color="provider", hover_name="instance_type",
+        color_discrete_map=PCOLORS, template="plotly_white",
         labels={"cpu_utilization_pct": "CPU (%)", "memory_utilization_pct": "Memory (%)"}
     )
     # Threshold lines: CPU < 20% and Memory < 30% indicates over-provisioned
@@ -234,7 +236,7 @@ def create_savings_waterfall(savings_breakdown, title="Savings Breakdown", heigh
         increasing={"marker": {"color": "#4CAF50"}}
     ))
     return fig.update_layout(
-        title=title, height=height, template="plotly_dark",
+        title=title, height=height, template="plotly_white",
         margin=dict(l=20, r=20, t=40, b=20),
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)"
     )
@@ -244,7 +246,7 @@ def create_service_cluster_chart(cluster_df, title="Service Clustering", height=
     fig = px.scatter(
         cluster_df, x="total_cost", y="cost_volatility",
         color="cluster_label", size="days_active", hover_name="service",
-        color_discrete_sequence=CCOLORS, template="plotly_dark",
+        color_discrete_sequence=CCOLORS, template="plotly_white",
         labels={"total_cost": "Total Cost ($)", "cost_volatility": "Volatility"}
     )
     fig.update_xaxes(type="log")  # Log scale for better visualization of cost ranges

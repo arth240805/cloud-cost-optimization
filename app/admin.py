@@ -8,8 +8,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database.repository import CostRepository
 from database.models import Organization, Team, User
 from app.auth import check_permission, get_current_org_id, get_current_role, record_activity, hash_password
-
-
 # Render the organization admin page
 def render_admin_page():
     if not st.session_state.get("authenticated", False):

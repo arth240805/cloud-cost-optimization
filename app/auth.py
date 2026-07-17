@@ -9,8 +9,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from database.connection import init_db, get_session
 from database.repository import CostRepository
 from database.models import User, Organization, Team
-
-
 # Initialize database and seed if needed
 def _ensure_db_initialized():
     from database.seed import seed_database
@@ -187,51 +185,61 @@ def record_activity(email: str, action: str, details: str = ""):
 def render_login_page():
     _ensure_db_initialized()
 
-    # CSS styles for animated login container, logo, demo credentials section, and form elements
-    st.markdown("""<style>
-    @keyframes loginSlideUp{from{opacity:0;transform:translateY(40px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-    @keyframes loginFadeIn{from{opacity:0}to{opacity:1}}
-    @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-    @keyframes shimmerBorder{0%{background-position:-200% 0}100%{background-position:200% 0}}
-    @keyframes pulseDot{0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}
-    @keyframes slideInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
-    @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-    .login-container{max-width:420px;margin:60px auto;padding:40px;background:linear-gradient(145deg,#FFFFFF,#F8F9FA);border-radius:24px;box-shadow:0 20px 60px rgba(21,101,192,0.12);border:1px solid rgba(21,101,192,0.08);animation:loginSlideUp 0.6s cubic-bezier(0.34,1.56,0.64,1) both;position:relative;overflow:hidden}
-    .login-container::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1565C0,#0D47A1,#1B5E20,#1565C0);background-size:200% 100%;animation:shimmerBorder 3s ease-in-out infinite}
-    .login-header{text-align:center;margin-bottom:32px;animation:loginFadeIn 0.8s ease-out 0.2s both}
-    .login-header .logo{font-size:3.5rem;margin-bottom:8px;display:inline-block;animation:logoFloat 3s ease-in-out infinite}
-    .login-header h1{font-size:1.8rem;font-weight:800;color:#1A237E;margin:0;letter-spacing:-0.5px;background:linear-gradient(135deg,#1565C0,#0D47A1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 200%;animation:gradientShift 4s ease infinite}
-    .login-header p{color:#78909C;font-size:0.95rem;margin-top:6px}
-    .login-divider{height:2px;background:linear-gradient(90deg,transparent,rgba(21,101,192,0.15),transparent);margin:24px 0}
-    .login-footer{text-align:center;margin-top:24px;color:#90A4AE;font-size:0.85rem;animation:loginFadeIn 0.6s ease-out 0.6s both}
-    .stTextInput>div>div{border-radius:12px;border:1px solid rgba(21,101,192,0.12);transition:border-color 0.3s ease,box-shadow 0.3s ease}
-    .stTextInput>div>div:focus-within{border-color:#1565C0;box-shadow:0 0 0 3px rgba(21,101,192,0.1)}
-    .stButton>button{border-radius:12px;font-weight:600;height:48px;background:linear-gradient(135deg,#1565C0,#0D47A1);color:white;border:none;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s ease;position:relative;overflow:hidden}
-    .stButton>button:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 8px 24px rgba(21,101,192,0.25)}
-    .stButton>button:active{transform:scale(0.97)}
-    .demo-credentials{background:rgba(46,125,50,0.06);border:1px solid rgba(46,125,50,0.15);border-radius:12px;padding:16px;margin:20px 0;text-align:center;animation:slideInRight 0.5s ease-out 0.3s both;position:relative;overflow:hidden}
-    .demo-credentials::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#43A047,#2E7D32);border-radius:0 3px 3px 0}
-    .demo-credentials p{color:#2E7D32;font-size:0.85rem;margin:4px 0;font-weight:500}
-    .demo-credentials code{background:rgba(46,125,50,0.1);padding:2px 8px;border-radius:6px;font-size:0.85rem;color:#1B5E20}
-    .register-link{text-align:center;margin-top:12px;font-size:0.85rem;color:#546E7A}
-    .register-link a{color:#1565C0;font-weight:600;cursor:pointer;text-decoration:none}
-    .register-link a:hover{text-decoration:underline}
-    .role-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:0.75rem;font-weight:600;margin-left:6px}
-    .role-badge.admin{background:rgba(21,101,192,0.1);color:#1565C0}
-    .role-badge.lead{background:rgba(230,81,0,0.1);color:#E65100}
-    .role-badge.opt{background:rgba(46,125,50,0.1);color:#2E7D32}
-    .role-badge.view{background:rgba(120,144,156,0.1);color:#546E7A}
-    .role-badge.super{background:rgba(156,39,176,0.1);color:#9C27B0}
+    # Login page CSS (light theme)
+    login_bg = "linear-gradient(145deg,#FFFFFF,#F8F9FA)"
+    login_border = "rgba(21,101,192,0.08)"
+    login_shadow = "rgba(21,101,192,0.12)"
+    title_color = "#1A237E"
+    subtitle_color = "#78909C"
+    footer_color = "#90A4AE"
+    input_border = "rgba(21,101,192,0.12)"
+    input_focus = "#1565C0"
+    divider_bg = "rgba(21,101,192,0.15)"
+    
+    st.markdown(f"""<style>
+    @keyframes loginSlideUp{{from{{opacity:0;transform:translateY(40px) scale(0.97)}}to{{opacity:1;transform:translateY(0) scale(1)}}}}
+    @keyframes loginFadeIn{{from{{opacity:0}}to{{opacity:1}}}}
+    @keyframes logoFloat{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-8px)}}}}
+    @keyframes shimmerBorder{{0%{{background-position:-200% 0}}100%{{background-position:200% 0}}}}
+    @keyframes pulseDot{{0%,100%{{opacity:0.3;transform:scale(0.8)}}50%{{opacity:1;transform:scale(1.2)}}}}
+    @keyframes slideInRight{{from{{opacity:0;transform:translateX(20px)}}to{{opacity:1;transform:translateX(0)}}}}
+    @keyframes gradientShift{{0%{{background-position:0% 50%}}50%{{background-position:100% 50%}}100%{{background-position:0% 50%}}}}
+    .login-container{{max-width:420px;margin:60px auto;padding:40px;background:{login_bg};border-radius:24px;box-shadow:0 20px 60px {login_shadow};border:1px solid {login_border};animation:loginSlideUp 0.6s cubic-bezier(0.34,1.56,0.64,1) both;position:relative;overflow:hidden}}
+    .login-container::before{{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1565C0,#0D47A1,#1B5E20,#1565C0);background-size:200% 100%;animation:shimmerBorder 3s ease-in-out infinite}}
+    .login-header{{text-align:center;margin-bottom:32px;animation:loginFadeIn 0.8s ease-out 0.2s both}}
+    .login-header .logo{{font-size:3.5rem;margin-bottom:8px;display:inline-block;animation:logoFloat 3s ease-in-out infinite}}
+    .login-header h1{{font-size:1.8rem;font-weight:800;color:{title_color};margin:0;letter-spacing:-0.5px}}
+    .login-header p{{color:{subtitle_color};font-size:0.95rem;margin-top:6px}}
+    .login-divider{{height:2px;background:linear-gradient(90deg,transparent,{divider_bg},transparent);margin:24px 0}}
+    .login-footer{{text-align:center;margin-top:24px;color:{footer_color};font-size:0.85rem;animation:loginFadeIn 0.6s ease-out 0.6s both}}
+    .stTextInput>div>div{{border-radius:12px;border:1px solid {input_border};transition:border-color 0.3s ease,box-shadow 0.3s ease}}
+    .stTextInput>div>div:focus-within{{border-color:{input_focus};box-shadow:0 0 0 3px rgba(100,181,246,0.1)}}
+    .stButton>button{{border-radius:12px;font-weight:600;height:48px;background:linear-gradient(135deg,#1565C0,#0D47A1);color:white;border:none;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s ease;position:relative;overflow:hidden}}
+    .stButton>button:hover{{transform:translateY(-2px) scale(1.02);box-shadow:0 8px 24px rgba(21,101,192,0.25)}}
+    .stButton>button:active{{transform:scale(0.97)}}
+    .demo-credentials{{background:rgba(46,125,50,0.06);border:1px solid rgba(46,125,50,0.15);border-radius:12px;padding:16px;margin:20px 0;text-align:center;animation:slideInRight 0.5s ease-out 0.3s both;position:relative;overflow:hidden}}
+    .demo-credentials::before{{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#43A047,#2E7D32);border-radius:0 3px 3px 0}}
+    .demo-credentials p{{color:#2E7D32;font-size:0.85rem;margin:4px 0;font-weight:500}}
+    .demo-credentials code{{background:rgba(46,125,50,0.1);padding:2px 8px;border-radius:6px;font-size:0.85rem;color:#1B5E20}}
+    .register-link{{text-align:center;margin-top:12px;font-size:0.85rem;color:#546E7A}}
+    .register-link a{{color:{input_focus};font-weight:600;cursor:pointer;text-decoration:none}}
+    .register-link a:hover{{text-decoration:underline}}
+    .role-badge{{display:inline-block;padding:2px 10px;border-radius:12px;font-size:0.75rem;font-weight:600;margin-left:6px}}
+    .role-badge.admin{{background:rgba(21,101,192,0.1);color:#1565C0}}
+    .role-badge.lead{{background:rgba(230,81,0,0.1);color:#E65100}}
+    .role-badge.opt{{background:rgba(46,125,50,0.1);color:#2E7D32}}
+    .role-badge.view{{background:rgba(120,144,156,0.1);color:#546E7A}}
+    .role-badge.super{{background:rgba(156,39,176,0.1);color:#9C27B0}}
     </style>""", unsafe_allow_html=True)
 
     # Login container with animated header and cloud logo
     st.markdown("<div class='login-container'>", unsafe_allow_html=True)
     st.markdown(
-        "<div class='login-header'>"
-        "<div class='logo'>☁️</div>"
-        "<h1>Cloud Cost Optimizer</h1>"
-        "<p>Multi-Tenant · Role-Based Access Control</p>"
-        "</div>",
+        f"<div class='login-header'>"
+        f"<div class='logo'>☁️</div>"
+        f"<h1 style='color:{title_color};'>Cloud Cost Optimizer</h1>"
+        f"<p style='color:{subtitle_color};'>Multi-Tenant · Role-Based Access Control</p>"
+        f"</div>",
         unsafe_allow_html=True
     )
 

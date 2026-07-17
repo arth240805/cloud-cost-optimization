@@ -142,8 +142,28 @@ class CostAnalyzer:
                 self.resources["cpu_utilization_pct"] < 5
             ]["monthly_cost"].sum()
             # Estimated 30% savings from storage optimization
-            st = self.resources[self.resources["family"] == "Storage"]
-            savings["storage_optimization"] = st["monthly_cost"].sum() * 0.3
+            try:
+                has_family = "family" in self.resources.columns
+            except (KeyError, AttributeError, TypeError):
+                has_family = False
+            if has_family:
+                st = self.resources[self.resources["family"] == "Storage"]
+                savings["storage_optimization"] = st["monthly_cost"].sum() * 0.3
+            else:
+                # Infer storage services from the service column if family is not available
+                storage_keywords = ["storage", "s3", "blob", "disk", "ebs"]
+                try:
+                    has_service = "service" in self.resources.columns
+                except (KeyError, AttributeError, TypeError):
+                    has_service = False
+                if has_service:
+                    mask = self.resources["service"].str.lower().str.contains(
+                        "|".join(storage_keywords), na=False
+                    )
+                    st = self.resources[mask]
+                    savings["storage_optimization"] = st["monthly_cost"].sum() * 0.3
+                else:
+                    savings["storage_optimization"] = 0.0
         # Calculate total and return breakdown with monthly and annual projections
         total = sum(savings.values())
         return {

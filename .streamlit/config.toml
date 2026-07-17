@@ -13,8 +13,13 @@ magicEnabled = false
 
 [theme]
 base = "light"
+primaryColor = "#1565C0"
+backgroundColor = "#BBDEFB"
+secondaryBackgroundColor = "#F0F2F6"
+textColor = "#37474F"
+font = "sans serif"
 
 [global]
 # Disable development warnings for speed
 developmentMode = false
-showWarningOnDirectExecution = false
+showWarningOnExecutionDirect = false
